@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial AI Assistance</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1E88E5;
+            --primary-dark: #1565C0;
+            --primary-light: #E3F2FD;
+            --accent-color: #FFCA28;
+            --success-color: #1E88E5;
+            --background-color: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --text-light: #B0BEC5;
+            --border-color: #E0E7FF;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(30, 136, 229, 0.1);
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s ease;
+            --warning-color: #FFCA28;
+            --expired-color: #EF5350;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--background-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo i {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .language-selector {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-selector label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        select {
+            appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 32px 8px 12px;
+            border-radius: var(--border-radius-sm);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .language-selector::after {
+            content: '\f0d7';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 12px;
+            color: white;
+            pointer-events: none;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            height: calc(100% - 97px);
+        }
+
+        #intro {
+            background: var(--primary-light);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        #intro i {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        #intro p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--background-color);
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            margin: 16px 0;
+            padding: 16px;
+            border-radius: var(--border-radius-md);
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .user {
+            background: var(--primary-light);
+            color: var(--text-primary);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-light);
+            border-bottom-left-radius: 16px;
+            z-index: -1;
+        }
+
+        .bot {
+            background: white;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .bot::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -10px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-bottom-right-radius: 16px;
+            z-index: -1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user .message-header {
+            color: var(--primary-dark);
+            justify-content: flex-end;
+        }
+
+        .bot .message-header {
+            color: var(--primary-color);
+        }
+
+        .message-header i {
+            margin-right: 8px;
+        }
+
+        .message-content {
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .message-content strong {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .message-content ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .message-content li {
+            margin: 4px 0;
+        }
+
+        .controls-wrapper {
+            padding: 20px 24px;
+            background: white;
+            border-top: 1px solid var(--border-color);
+        }
+
+        #controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            position: relative;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            transition: var(--transition);
+            background: var(--background-color);
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        #user-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+            outline: none;
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 136, 229, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #send-btn i {
+            margin-left: 4px;
+        }
+
+        #voice-btn {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        #voice-btn:hover {
+            background: var(--primary-light);
+        }
+
+        #voice-btn.recording {
+            background: #EF5350;
+            color: white;
+            border-color: #EF5350;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 83, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 83, 80, 0); }
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin: 10px 0;
+            padding: 10px 16px;
+            background: white;
+            border-radius: var(--border-radius-md);
+            max-width: 100px;
+            box-shadow: var(--shadow-sm);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .typing-indicator.visible {
+            opacity: 1;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+
+        .schemes-sidebar {
+            position: absolute;
+            top: 97px;
+            right: -300px;
+            width: 300px;
+            height: calc(100% - 97px);
+            background: white;
+            border-left: 1px solid var(--border-color);
+            transition: right 0.3s ease;
+            z-index: 10;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .schemes-sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            left: -40px;
+            top: 20px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary-color);
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .schemes-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scheme-card {
+            padding: 12px;
+            background: var(--background-color);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 12px;
+            border-left: 3px solid var(--primary-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .scheme-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .scheme-name {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .scheme-category {
+            font-size: 12px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            border: 0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                height: auto;
+            }
+
+            .app-container {
+                height: 95vh;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .header {
+                padding: 16px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .header-right {
+                align-self: flex-end;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            #controls {
+                flex-wrap: wrap;
+            }
+
+            .button-group {
+                display: flex;
+                width: 100%;
+                gap: 10px;
+            }
+
+            #send-btn, #voice-btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .schemes-sidebar {
+                width: 85%;
+                right: -85%;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background-color: #121212;
+                --card-bg: #1E1E1E;
+                --text-primary: #E0E0E0;
+                --text-secondary: #AEAEAE;
+                --text-light: #8A8A8A;
+                --border-color: #333333;
+                --primary-light: #2A3D2A;
+            }
+
+            select {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            #intro {
+                background: #2A3D2A;
+            }
+
+            .user {
+                background: #2A3D2A;
+                color: #E0E0E0;
+            }
+
+            .user::before {
+                background: #2A3D2A;
+            }
+
+            .bot {
+                background: #2A2A2A;
+            }
+
+            .bot::before {
+                background: #2A2A2A;
+            }
+
+            .message-content strong {
+                color: var(--primary-color);
+            }
+
+            #user-input {
+                background: #2A2A2A;
+                color: #E0E0E0;
+            }
+
+            .controls-wrapper, .schemes-sidebar {
+                background: #1E1E1E;
+            }
+
+            .typing-indicator, .scheme-card {
+                background: #2A2A2A;
+            }
+
+            .sidebar-toggle {
+                background: #1E1E1E;
+                color: var(--primary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h1>Financial AI Assistance</h1>
+            </div>
+            <div class="header-right">
+                <div class="language-selector">
+                    <label for="language-select">Language:</label>
+                    <select id="language-select" aria-label="Select language">
+                        <option value="ta-IN">தமிழ்</option>
+                        <option value="en-US" selected>English</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div id="intro" role="complementary">
+                <i class="fas fa-info-circle"></i>
+                <p id="intro-text">Welcome to Financial AI Assistance! I'm here to provide expert advice on financial planning, investment strategies, and wealth management to help you achieve your financial goals.</p>
+            </div>
+
+            <div id="chat-box" role="log" aria-live="polite">
+                <div class="message bot">
+                    <div class="message-header">
+                        <i class="fas fa-robot"></i> Assistant
+                    </div>
+                    <div class="message-content" id="initial-message">
+                        How can I assist your financial future today? Share your goals, challenges, or ask about specific topics like investment, budgeting, or retirement planning!
+                    </div>
+                </div>
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="controls-wrapper">
+                <div id="controls">
+                    <textarea id="user-input" 
+                              placeholder="Type your financial question here..." 
+                              aria-label="Message input" 
+                              autocomplete="off" 
+                              rows="2"></textarea>
+                    <div class="button-group">
+                        <button id="send-btn" aria-label="Send message">
+                            Send <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <button id="voice-btn" aria-label="Voice input">
+                            <i class="fas fa-microphone"></i> Speak
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar with Business Options -->
+        <div class="schemes-sidebar">
+            <div class="sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="schemes-title">
+                <i class="fas fa-clipboard-list"></i> Financial Topics
+            </div>
+            <div class="scheme-card" data-scheme="Marketing Strategy">
+                <div class="scheme-name">Marketing Strategy</div>
+                <div class="scheme-category"><i class="fas fa-bullhorn"></i> Promotion</div>
+            </div>
+            <div class="scheme-card" data-scheme="Financial Planning">
+                <div class="scheme-name">Financial Planning</div>
+                <div class="scheme-category"><i class="fas fa-calculator"></i> Budgeting</div>
+            </div>
+            <div class="scheme-card" data-scheme="Productivity Tips">
+                <div class="scheme-name">Productivity Tips</div>
+                <div class="scheme-category"><i class="fas fa-clock"></i> Efficiency</div>
+            </div>
+            <div class="scheme-card" data-scheme="Startup Growth">
+                <div class="scheme-name">Startup Growth</div>
+                <div class="scheme-category"><i class="fas fa-rocket"></i> Scaling</div>
+            </div>
+            <div class="scheme-card" data-scheme="Customer Retention">
+                <div class="scheme-name">Customer Retention</div>
+                <div class="scheme-category"><i class="fas fa-users"></i> Loyalty</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Typing indicator
+            function showTypingIndicator() {
+                $(".typing-indicator").addClass("visible");
+            }
+            
+            function hideTypingIndicator() {
+                $(".typing-indicator").removeClass("visible");
+            }
+            
+            // Append messages to the chat box with formatted content
+            function addMessage(text, sender) {
+                hideTypingIndicator();
+                
+                var messageDiv = $('<div class="message"></div>');
+                messageDiv.addClass(sender);
+                
+                var headerDiv = $('<div class="message-header"></div>');
+                var contentDiv = $('<div class="message-content"></div>');
+                
+                // Dynamically set header based on current language
+                if (sender === "user") {
+                    headerDiv.html(currentLanguage === "ta-IN" ? 'நீங்கள்' : 'You');
+                } else {
+                    headerDiv.html(currentLanguage === "ta-IN" ? '<i class="fas fa-robot"></i> உதவியாளர்' : '<i class="fas fa-robot"></i> Assistant');
+                }
+                
+                // Format the response to resemble ChatGPT
+                var formattedText = text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/^- (.*)$/gm, '<li>$1</li>')
+                    .replace(/^(?!<li>)(.*)$/gm, '$1<br>')
+                    .replace(/<li>(.*)/g, function(match) { return '<ul>' + match + '</ul>'; });
+                
+                contentDiv.html(formattedText);
+                messageDiv.append(headerDiv, contentDiv);
+                
+                $("#chat-box").append(messageDiv);
+                $("#chat-box").scrollTop($("#chat-box")[0].scrollHeight);
+            }
+            
+            // Reset chat to initial state
+            function resetChat() {
+                $("#chat-box").empty();
+                var initialMessage = currentLanguage === "ta-IN" ?
+                    "இன்று உங்கள் வணிகத்தில் நான் எப்படி உதவ முடியும்? உங்கள் இலக்குகள், சவால்கள் அல்லது மார்க்கெட்டிங், நிதி, உற்பத்தித்திறன் போன்ற குறிப்பிட்ட தலைப்புகளைப் பற்றி கேளுங்கள்!" :
+                    "How can I assist your business today? Share your goals, challenges, or ask about specific topics like marketing, finance, or productivity!";
+                addMessage(initialMessage, "bot");
+            }
+            
+            // Send message to backend
+            function sendMessage(message) {
+                showTypingIndicator();
+                
+                if (message.toLowerCase().trim() === "restart") {
+                    setTimeout(function() {
+                        hideTypingIndicator();
+                        resetChat();
+                        addMessage("Chat has been restarted. How can I assist you with your business needs now?", "bot");
+                        speak("Chat has been restarted. How can I assist you with your business needs now?");
+                    }, 1000);
+                    return;
+                }
+                
+                setTimeout(function() {
+                    $.ajax({
+                        url: "/chat",
+                        method: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify({ message: message, language: currentLanguage }),
+                        success: function(response) {
+                            addMessage(response.response, "bot");
+                            speak(response.response);
+                        },
+                        error: function(xhr, status, error) {
+                            hideTypingIndicator();
+                            addMessage(currentLanguage === "ta-IN" ? "சர்வருடன் இணைப்பதில் சிக்கல் உள்ளது. தயவு செய்து பின்னர் முயற்சிக்கவும்." : "There was an issue connecting to the server. Please try again later.", "bot");
+                        }
+                    });
+                }, 1000);
+            }
+            
+            // Event handler for Send button
+            $("#send-btn").click(function() {
+                var userMessage = $("#user-input").val().trim();
+                if (userMessage === "") return;
+                addMessage(userMessage, "user");
+                $("#user-input").val("");
+                sendMessage(userMessage);
+            });
+            
+            // Handle Shift+Enter for new line and Enter for sending
+            $("#user-input").keydown(function(e) {
+                if (e.which === 13) {
+                    if (e.shiftKey) {
+                        e.preventDefault();
+                        var currentText = $(this).val();
+                        $(this).val(currentText + "\n");
+                    } else {
+                        e.preventDefault();
+                        $("#send-btn").click();
+                    }
+                }
+            });
+            
+            // Global variable for current language (default English)
+            var currentLanguage = $("#language-select").val();
+            
+            // Update language when user changes selection
+            $("#language-select").change(function() {
+                currentLanguage = $(this).val();
+                
+                if (currentLanguage === "ta-IN") {
+                    $("#intro-text").text("வணிக AI உதவிக்கு வரவேற்கிறோம்! உங்கள் வணிகம் செழிக்க உதவ மார்க்கெட்டிங், நிதி, உற்பத்தித்திறன் மற்றும் பலவற்றில் நிபுணர் ஆலோசனைகளை வழங்க நான் இங்கே உள்ளேன்.");
+                    $("#initial-message").text("இன்று உங்கள் வணிகத்தில் நான் எப்படி உதவ முடியும்? உங்கள் இலக்குகள், சவால்கள் அல்லது மார்க்கெட்டிங், நிதி, உற்பத்தித்திறன் போன்ற குறிப்பிட்ட தலைப்புகளைப் பற்றி கேளுங்கள்!");
+                    $("#user-input").attr("placeholder", "உங்கள் வணிக கேள்வியை இங்கே தட்டச்சு செய்யவும்...");
+                    $("#send-btn").html('அனுப்பு <i class="fas fa-paper-plane"></i>');
+                    $("#voice-btn").html('<i class="fas fa-microphone"></i> பேசு');
+                } else {
+                    $("#intro-text").text("Welcome to Business AI Assistance! I'm here to provide expert advice on strategy, marketing, finance, and more to help your business thrive.");
+                    $("#initial-message").text("How can I assist your business today? Share your goals, challenges, or ask about specific topics like marketing, finance, or productivity!");
+                    $("#user-input").attr("placeholder", "Type your business question here...");
+                    $("#send-btn").html('Send <i class="fas fa-paper-plane"></i>');
+                    $("#voice-btn").html('<i class="fas fa-microphone"></i> Speak');
+                }
+                resetChat();
+            });
+            
+            // Set up Speech Recognition for voice input
+            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                var recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                
+                recognition.onresult = function(event) {
+                    var transcript = event.results[0][0].transcript;
+                    $("#user-input").val(transcript);
+                    $("#send-btn").click();
+                    $("#voice-btn").removeClass("recording");
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error("Speech recognition error:", event.error);
+                    $("#voice-btn").removeClass("recording");
+                };
+                
+                recognition.onend = function() {
+                    $("#voice-btn").removeClass("recording");
+                };
+                
+                $("#voice-btn").click(function() {
+                    if ($(this).hasClass("recording")) {
+                        recognition.stop();
+                        $(this).removeClass("recording");
+                    } else {
+                        recognition.lang = currentLanguage;
+                        recognition.start();
+                        $(this).addClass("recording");
+                    }
+                });
+            } else {
+                $("#voice-btn").hide();
+                console.log("Speech Recognition not supported in this browser.");
+            }
+            
+            // Function for speech synthesis (voice output)
+            function speak(text) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    var utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = currentLanguage;
+                    var voices = window.speechSynthesis.getVoices();
+                    for (var i = 0; i < voices.length; i++) {
+                        if (voices[i].lang.includes(currentLanguage.split('-')[0])) {
+                            utterance.voice = voices[i];
+                            break;
+                        }
+                    }
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+            
+            if (typeof speechSynthesis !== 'undefined') {
+                speechSynthesis.onvoiceschanged = function() {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+            
+            // Sidebar toggle functionality
+            $("#sidebar-toggle").click(function() {
+                $(".schemes-sidebar").toggleClass("active");
+            });
+            
+            // Clicking on a scheme card will add it as a query
+            $(".scheme-card").click(function() {
+                var topicName = $(this).data("scheme");
+                $("#user-input").val(currentLanguage === "ta-IN" ? "எனக்கு " + $(this).find(".scheme-name").text() + " பற்றி சொல்லுங்கள்" : "Tell me about " + topicName);
+                $("#send-btn").click();
+                if (window.innerWidth <= 768) {
+                    $(".schemes-sidebar").removeClass("active");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
